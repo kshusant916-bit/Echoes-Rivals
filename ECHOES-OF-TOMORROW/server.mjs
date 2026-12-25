@@ -20,7 +20,15 @@ setInterval(()=>{
 createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
-  if(req.method==='GET'&&req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html)}
+  const pathname = new URL(req.url, 'http://localhost').pathname;
+
+if (
+  (req.method === 'GET' || req.method === 'HEAD') &&
+  ['/', '/Play.html', '/index.html'].includes(pathname)
+) {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  return res.end(req.method === 'HEAD' ? undefined : html);
+}
   function reply(data,status=200){res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
   if(req.url!=='/room'||req.method!=='POST'||req.headers['content-type']!=='application/json')return reply({error:'Room endpoint unavailable'},404)
   try{
